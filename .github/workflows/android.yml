@@ -115,20 +115,58 @@ jobs:
         run: |
           set -euo pipefail
           apk="$(find publish -maxdepth 1 -name '*.apk' -type f -print -quit)"
-          test -n "$apk"
-          test -s native/android/arm64-v8a/libdnstt-client.so
-          test -s native/android/armeabi-v7a/libdnstt-client.so
-          test -s native/android/x86_64/libdnstt-client.so
-          test -s native/android/arm64-v8a/libtun2socks.so
-          test -s native/android/armeabi-v7a/libtun2socks.so
-          test -s native/android/x86_64/libtun2socks.so
-          unzip -l "$apk" | grep 'lib/arm64-v8a/libdnstt-client.so' >/dev/null
-          unzip -l "$apk" | grep 'lib/arm64-v8a/libtun2socks.so' >/dev/null
-          unzip -l "$apk" | grep 'tun2socks-MIT.txt' >/dev/null
-          file native/android/arm64-v8a/libdnstt-client.so | grep 'ARM aarch64' >/dev/null
-          file native/android/arm64-v8a/libtun2socks.so | grep 'ARM aarch64' >/dev/null
-          nm -D --defined-only native/android/arm64-v8a/libtun2socks.so | grep -F 'StartTun2Socks' >/dev/null
-          nm -D --defined-only native/android/arm64-v8a/libtun2socks.so | grep -F 'StopTun2Socks' >/dev/null
+          if [[ -z "$apk" ]]; then
+            echo "No APK found in publish/." >&2
+            exit 1
+          fi
+
+          binaries=(
+            native/android/arm64-v8a/libdnstt-client.so
+            native/android/armeabi-v7a/libdnstt-client.so
+            native/android/x86_64/libdnstt-client.so
+            native/android/arm64-v8a/libtun2socks.so
+            native/android/armeabi-v7a/libtun2socks.so
+            native/android/x86_64/libtun2socks.so
+          )
+          for binary in "${binaries[@]}"; do
+            if [[ ! -s "$binary" ]]; then
+              echo "Missing or empty native binary: $binary" >&2
+              exit 1
+            fi
+          done
+
+          apk_entries="$(unzip -Z1 "$apk")"
+          required_entries=(
+            lib/arm64-v8a/libdnstt-client.so
+            lib/arm64-v8a/libtun2socks.so
+            tun2socks-MIT.txt
+          )
+          for entry in "${required_entries[@]}"; do
+            if ! grep -F "$entry" <<<"$apk_entries" >/dev/null; then
+              echo "APK is missing required entry: $entry" >&2
+              grep -E 'lib/arm64-v8a|tun2socks' <<<"$apk_entries" >&2 || true
+              exit 1
+            fi
+          done
+
+          for binary in "${binaries[@]}"; do
+            description="$(file "$binary")"
+            if [[ "$binary" == *arm64-v8a* && "$description" != *"ARM aarch64"* ]]; then
+              echo "Unexpected ARM64 binary format: $description" >&2
+              exit 1
+            fi
+          done
+
+          exports="$(nm -D --defined-only native/android/arm64-v8a/libtun2socks.so)"
+          for symbol in StartTun2Socks StopTun2Socks; do
+            if ! grep -F "$symbol" <<<"$exports" >/dev/null; then
+              echo "TUN-to-SOCKS library does not export $symbol." >&2
+              grep -E 'Tun2Socks|Start|Stop' <<<"$exports" >&2 || true
+              exit 1
+            fi
+          done
+
+          echo "APK and ARM64 native binary verification passed."
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
