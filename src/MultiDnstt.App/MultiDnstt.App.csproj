@@ -24,6 +24,11 @@
     <PackageReference Include="Tmds.Ssh" Version="0.26.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <MauiAsset Include="Resources\Raw\tun2socks-MIT.txt"
+               LogicalName="tun2socks-MIT.txt" />
+  </ItemGroup>
+
   <ItemGroup Condition="Exists('..\..\native\android\arm64-v8a\libdnstt-client.so')">
     <AndroidNativeLibrary Include="..\..\native\android\arm64-v8a\libdnstt-client.so"
                           Link="lib\arm64-v8a\libdnstt-client.so" />

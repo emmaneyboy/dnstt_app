@@ -139,7 +139,7 @@ jobs:
           required_entries=(
             lib/arm64-v8a/libdnstt-client.so
             lib/arm64-v8a/libtun2socks.so
-            tun2socks-MIT.txt
+            assets/tun2socks-MIT.txt
           )
           for entry in "${required_entries[@]}"; do
             if ! grep -F "$entry" <<<"$apk_entries" >/dev/null; then
