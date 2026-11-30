@@ -5,6 +5,8 @@ using Android.Content;
 using Android.Net;
 using Android.OS;
 using Java.Net;
+using AndroidApplication = global::Android.App.Application;
+using OperationCanceledException = System.OperationCanceledException;
 
 namespace MultiDnstt.App.Platforms.Android;
 
@@ -76,9 +78,9 @@ public sealed class TunnelVpnService : VpnService
 
         try
         {
-            var intent = new Intent(Android.App.Application.Context, typeof(TunnelVpnService));
+            var intent = new Intent(AndroidApplication.Context, typeof(TunnelVpnService));
             intent.SetAction(StartAction);
-            Android.App.Application.Context.StartForegroundService(intent);
+            AndroidApplication.Context.StartForegroundService(intent);
             return await startTask.WaitAsync(TimeSpan.FromMinutes(3));
         }
         catch
@@ -114,9 +116,9 @@ public sealed class TunnelVpnService : VpnService
             return;
         }
 
-        var intent = new Intent(Android.App.Application.Context, typeof(TunnelVpnService));
+        var intent = new Intent(AndroidApplication.Context, typeof(TunnelVpnService));
         intent.SetAction(StopAction);
-        Android.App.Application.Context.StartService(intent);
+        AndroidApplication.Context.StartService(intent);
     }
 
     public override void OnCreate()
@@ -178,7 +180,7 @@ public sealed class TunnelVpnService : VpnService
             Log("Starting DNSTT and SSH transports.");
             await controller.StartAsync(profile, cancellationToken);
 
-            var builder = new VpnService.Builder()
+            var builder = new VpnService.Builder(this)
                 .SetSession("MultiDnstt")
                 .SetMtu(1500)
                 .AddAddress("10.111.0.2", 32)
@@ -353,7 +355,7 @@ public sealed class TunnelVpnService : VpnService
         return builder
             .SetContentTitle("MultiDnstt VPN")
             .SetContentText("Proxying TCP and DNS through the SSH tunnel")
-            .SetSmallIcon(Android.Resource.Drawable.IcDialogInfo)
+            .SetSmallIcon(global::Android.Resource.Drawable.IcDialogInfo)
             .SetOngoing(true)
             .Build();
     }

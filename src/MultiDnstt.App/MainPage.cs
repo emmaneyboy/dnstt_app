@@ -2,6 +2,7 @@ using System.Globalization;
 using Android.Net;
 using Android.OS;
 using MultiDnstt.App.Platforms.Android;
+using Microsoft.Maui.Controls.Shapes;
 using Microsoft.Maui.ApplicationModel;
 
 namespace MultiDnstt.App;
@@ -171,7 +172,7 @@ public sealed class MainPage : ContentPage
             var errors = profile.Validate();
             if (errors.Count != 0)
             {
-                await DisplayAlert("Check configuration", string.Join(Environment.NewLine, errors), "OK");
+                await DisplayAlertAsync("Check configuration", string.Join(System.Environment.NewLine, errors), "OK");
                 return;
             }
 
@@ -226,7 +227,7 @@ public sealed class MainPage : ContentPage
         MainThread.BeginInvokeOnMainThread(() =>
         {
             var line = $"{DateTime.Now:HH:mm:ss}  {message}";
-            _log.Text = string.IsNullOrEmpty(_log.Text) ? line : $"{line}{Environment.NewLine}{_log.Text}";
+            _log.Text = string.IsNullOrEmpty(_log.Text) ? line : $"{line}{System.Environment.NewLine}{_log.Text}";
         });
     }
 
