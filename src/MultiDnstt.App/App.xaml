@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Application
+    x:Class="MultiDnstt.App.App"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <Color x:Key="PageBackground">#10141D</Color>
+            <Color x:Key="PanelBackground">#1B2230</Color>
+            <Color x:Key="AccentColor">#58D6B0</Color>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

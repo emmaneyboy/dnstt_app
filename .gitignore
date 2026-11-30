@@ -1,0 +1,30 @@
+# build results
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+artifacts/
+publish/
+native/android/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+*.user
+*.suo
+*.userprefs
+.vscode/
+
+# test coverage
+coverage*.json
+coverage*.xml
+*.trx
+TestResults/
+
+# logs and local configuration produced at runtime
+*.log
+logs/
+
+# OS noise
+Thumbs.db
+Desktop.ini
+.DS_Store

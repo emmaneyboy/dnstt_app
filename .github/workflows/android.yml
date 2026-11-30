@@ -1,0 +1,139 @@
+name: Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'src/**'
+      - '.github/workflows/android.yml'
+      - 'Directory.Build.props'
+      - 'global.json'
+      - 'MultiDnstt.sln'
+      - 'nuget.config'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+          cache-dependency-path: |
+            src/dnstt/go.sum
+            src/tun2socks-android/go.sum
+
+      - name: Install Android NDK
+        run: "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager 'ndk;27.2.12479018'"
+
+      - name: Test DNSTT
+        working-directory: src/dnstt
+        run: go test ./...
+
+      - name: Test TUN-to-SOCKS adapter
+        working-directory: src/tun2socks-android
+        run: go test ./...
+
+      - name: Build Android DNSTT executables
+        shell: bash
+        working-directory: src/dnstt
+        run: |
+          set -euo pipefail
+          mkdir -p ../../native/android/{arm64-v8a,armeabi-v7a,x86_64}
+          GOOS=android GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" \
+            -o ../../native/android/arm64-v8a/libdnstt-client.so ./dnstt-client
+          GOOS=android GOARCH=arm GOARM=7 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" \
+            -o ../../native/android/armeabi-v7a/libdnstt-client.so ./dnstt-client
+          GOOS=android GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" \
+            -o ../../native/android/x86_64/libdnstt-client.so ./dnstt-client
+          cd ../tun2socks-android
+          NDK_BIN="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          test -x "$NDK_BIN/aarch64-linux-android33-clang"
+          CGO_ENABLED=1 GOOS=android GOARCH=arm64 \
+            CC="$NDK_BIN/aarch64-linux-android33-clang" \
+            go build -buildmode=c-shared -trimpath -ldflags="-s -w" \
+            -o ../../native/android/arm64-v8a/libtun2socks.so .
+          CGO_ENABLED=1 GOOS=android GOARCH=arm GOARM=7 \
+            CC="$NDK_BIN/armv7a-linux-androideabi33-clang" \
+            go build -buildmode=c-shared -trimpath -ldflags="-s -w" \
+            -o ../../native/android/armeabi-v7a/libtun2socks.so .
+          CGO_ENABLED=1 GOOS=android GOARCH=amd64 \
+            CC="$NDK_BIN/x86_64-linux-android33-clang" \
+            go build -buildmode=c-shared -trimpath -ldflags="-s -w" \
+            -o ../../native/android/x86_64/libtun2socks.so .
+          chmod 755 ../../native/android/*/*.so
+          sha256sum ../../native/android/*/*.so > ../../native/android/SHA256SUMS.txt
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install Android workload
+        run: dotnet workload install maui-android
+
+      - name: Restore
+        run: dotnet restore MultiDnstt.sln
+
+      - name: Publish ARM64 APK
+        run: >
+          dotnet publish src/MultiDnstt.App/MultiDnstt.App.csproj
+          --configuration Release
+          --framework net10.0-android
+          --runtime android-arm64
+          --self-contained true
+          -p:AndroidPackageFormat=apk
+          --output publish
+
+      - name: Verify APK and native binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="$(find publish -maxdepth 1 -name '*.apk' -type f -print -quit)"
+          test -n "$apk"
+          test -s native/android/arm64-v8a/libdnstt-client.so
+          test -s native/android/armeabi-v7a/libdnstt-client.so
+          test -s native/android/x86_64/libdnstt-client.so
+          test -s native/android/arm64-v8a/libtun2socks.so
+          test -s native/android/armeabi-v7a/libtun2socks.so
+          test -s native/android/x86_64/libtun2socks.so
+          unzip -l "$apk" | grep -q 'lib/arm64-v8a/libdnstt-client.so'
+          unzip -l "$apk" | grep -q 'lib/arm64-v8a/libtun2socks.so'
+          unzip -l "$apk" | grep -q 'tun2socks-MIT.txt'
+          file native/android/arm64-v8a/libdnstt-client.so | grep -q 'ARM aarch64'
+          file native/android/arm64-v8a/libtun2socks.so | grep -q 'ARM aarch64'
+          nm -D native/android/arm64-v8a/libtun2socks.so | grep -q 'StartTun2Socks'
+          nm -D native/android/arm64-v8a/libtun2socks.so | grep -q 'StopTun2Socks'
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MultiDnstt-android-arm64
+          path: publish/*.apk
+          if-no-files-found: error
+
+      - name: Upload Android DNSTT binaries and checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: dnstt-android-native
+          path: native/android/
+          if-no-files-found: error

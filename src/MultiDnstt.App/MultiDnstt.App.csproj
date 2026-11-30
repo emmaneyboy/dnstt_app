@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>MultiDnstt.App</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationTitle>MultiDnstt Android</ApplicationTitle>
+    <ApplicationId>org.multidnstt.android</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <SupportedOSPlatformVersion>33.0</SupportedOSPlatformVersion>
+    <AndroidMinSdkVersion>33</AndroidMinSdkVersion>
+    <AndroidTargetSdkVersion>35</AndroidTargetSdkVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidUseLatestPlatformSdk>true</AndroidUseLatestPlatformSdk>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Tmds.Ssh" Version="0.26.0" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('..\..\native\android\arm64-v8a\libdnstt-client.so')">
+    <AndroidNativeLibrary Include="..\..\native\android\arm64-v8a\libdnstt-client.so"
+                          Link="lib\arm64-v8a\libdnstt-client.so" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('..\..\native\android\arm64-v8a\libtun2socks.so')">
+    <AndroidNativeLibrary Include="..\..\native\android\arm64-v8a\libtun2socks.so"
+                          Link="lib\arm64-v8a\libtun2socks.so" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('..\..\native\android\armeabi-v7a\libdnstt-client.so')">
+    <AndroidNativeLibrary Include="..\..\native\android\armeabi-v7a\libdnstt-client.so"
+                          Link="lib\armeabi-v7a\libdnstt-client.so" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('..\..\native\android\armeabi-v7a\libtun2socks.so')">
+    <AndroidNativeLibrary Include="..\..\native\android\armeabi-v7a\libtun2socks.so"
+                          Link="lib\armeabi-v7a\libtun2socks.so" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('..\..\native\android\x86_64\libdnstt-client.so')">
+    <AndroidNativeLibrary Include="..\..\native\android\x86_64\libdnstt-client.so"
+                          Link="lib\x86_64\libdnstt-client.so" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('..\..\native\android\x86_64\libtun2socks.so')">
+    <AndroidNativeLibrary Include="..\..\native\android\x86_64\libtun2socks.so"
+                          Link="lib\x86_64\libtun2socks.so" />
+  </ItemGroup>
+
+</Project>

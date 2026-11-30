@@ -1,0 +1,10 @@
+{
+  "_comment": "Dummy values only. Enter credentials in the Android app; passwords are saved with Android SecureStorage.",
+  "domain": "t.example.com",
+  "resolver": "8.8.8.8:53",
+  "dnsUpstream": "1.1.1.1",
+  "publicKey": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "username": "dummy_user",
+  "hostKeyFingerprint": "SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+  "cloneCount": 8
+}
