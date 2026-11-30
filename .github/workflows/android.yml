@@ -63,27 +63,28 @@ jobs:
           test -x "$NDK_BIN/armv7a-linux-androideabi33-clang"
           test -x "$NDK_BIN/x86_64-linux-android33-clang"
           mkdir -p ../../native/android/{arm64-v8a,armeabi-v7a,x86_64}
+          GO_LDFLAGS="-s -w -extldflags=-Wl,-z,max-page-size=16384"
           CGO_ENABLED=1 GOOS=android GOARCH=arm64 CC="$NDK_BIN/aarch64-linux-android33-clang" \
-            go build -trimpath -ldflags="-s -w" \
+            go build -trimpath -ldflags="$GO_LDFLAGS" \
             -o ../../native/android/arm64-v8a/libdnstt-client.so ./dnstt-client
           CGO_ENABLED=1 GOOS=android GOARCH=arm GOARM=7 CC="$NDK_BIN/armv7a-linux-androideabi33-clang" \
-            go build -trimpath -ldflags="-s -w" \
+            go build -trimpath -ldflags="$GO_LDFLAGS" \
             -o ../../native/android/armeabi-v7a/libdnstt-client.so ./dnstt-client
           CGO_ENABLED=1 GOOS=android GOARCH=amd64 CC="$NDK_BIN/x86_64-linux-android33-clang" \
-            go build -trimpath -ldflags="-s -w" \
+            go build -trimpath -ldflags="$GO_LDFLAGS" \
             -o ../../native/android/x86_64/libdnstt-client.so ./dnstt-client
           cd ../tun2socks-android
           CGO_ENABLED=1 GOOS=android GOARCH=arm64 \
             CC="$NDK_BIN/aarch64-linux-android33-clang" \
-            go build -buildmode=c-shared -trimpath -ldflags="-s -w" \
+            go build -buildmode=c-shared -trimpath -ldflags="$GO_LDFLAGS" \
             -o ../../native/android/arm64-v8a/libtun2socks.so .
           CGO_ENABLED=1 GOOS=android GOARCH=arm GOARM=7 \
             CC="$NDK_BIN/armv7a-linux-androideabi33-clang" \
-            go build -buildmode=c-shared -trimpath -ldflags="-s -w" \
+            go build -buildmode=c-shared -trimpath -ldflags="$GO_LDFLAGS" \
             -o ../../native/android/armeabi-v7a/libtun2socks.so .
           CGO_ENABLED=1 GOOS=android GOARCH=amd64 \
             CC="$NDK_BIN/x86_64-linux-android33-clang" \
-            go build -buildmode=c-shared -trimpath -ldflags="-s -w" \
+            go build -buildmode=c-shared -trimpath -ldflags="$GO_LDFLAGS" \
             -o ../../native/android/x86_64/libtun2socks.so .
           chmod 755 ../../native/android/*/*.so
           sha256sum ../../native/android/*/*.so > ../../native/android/SHA256SUMS.txt
@@ -121,13 +122,13 @@ jobs:
           test -s native/android/arm64-v8a/libtun2socks.so
           test -s native/android/armeabi-v7a/libtun2socks.so
           test -s native/android/x86_64/libtun2socks.so
-          unzip -l "$apk" | grep -q 'lib/arm64-v8a/libdnstt-client.so'
-          unzip -l "$apk" | grep -q 'lib/arm64-v8a/libtun2socks.so'
-          unzip -l "$apk" | grep -q 'tun2socks-MIT.txt'
-          file native/android/arm64-v8a/libdnstt-client.so | grep -q 'ARM aarch64'
-          file native/android/arm64-v8a/libtun2socks.so | grep -q 'ARM aarch64'
-          nm -D native/android/arm64-v8a/libtun2socks.so | grep -q 'StartTun2Socks'
-          nm -D native/android/arm64-v8a/libtun2socks.so | grep -q 'StopTun2Socks'
+          unzip -l "$apk" | grep 'lib/arm64-v8a/libdnstt-client.so' >/dev/null
+          unzip -l "$apk" | grep 'lib/arm64-v8a/libtun2socks.so' >/dev/null
+          unzip -l "$apk" | grep 'tun2socks-MIT.txt' >/dev/null
+          file native/android/arm64-v8a/libdnstt-client.so | grep 'ARM aarch64' >/dev/null
+          file native/android/arm64-v8a/libtun2socks.so | grep 'ARM aarch64' >/dev/null
+          nm -D --defined-only native/android/arm64-v8a/libtun2socks.so | grep -F 'StartTun2Socks' >/dev/null
+          nm -D --defined-only native/android/arm64-v8a/libtun2socks.so | grep -F 'StopTun2Socks' >/dev/null
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4

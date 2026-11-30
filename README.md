@@ -27,8 +27,10 @@ The app reports connected only after the VPN TUN and native packet engine start.
 
 Native builds and tests run in GitHub Actions only. The `Android APK` workflow
 tests DNSTT and the TUN-to-SOCKS adapter, cross-compiles DNSTT executables and
-the native packet engine for ARM64, ARMv7, and x86_64 using the Android NDK,
-packages them into the MAUI APK, and uploads the APK and native binaries.
+the native packet engine for ARM64, ARMv7, and x86_64 using an Android NDK
+configuration that provides 16 KiB ELF page alignment for Android 16
+compatibility. It packages them into the MAUI APK and uploads the APK and
+native binaries.
 
 To run it, push a change to `main`/`master` or manually dispatch **Android APK**
 from the Actions tab. The project is Android-only.
