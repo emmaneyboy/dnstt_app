@@ -58,16 +58,21 @@ jobs:
         working-directory: src/dnstt
         run: |
           set -euo pipefail
-          mkdir -p ../../native/android/{arm64-v8a,armeabi-v7a,x86_64}
-          GOOS=android GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" \
-            -o ../../native/android/arm64-v8a/libdnstt-client.so ./dnstt-client
-          GOOS=android GOARCH=arm GOARM=7 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" \
-            -o ../../native/android/armeabi-v7a/libdnstt-client.so ./dnstt-client
-          GOOS=android GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" \
-            -o ../../native/android/x86_64/libdnstt-client.so ./dnstt-client
-          cd ../tun2socks-android
           NDK_BIN="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
           test -x "$NDK_BIN/aarch64-linux-android33-clang"
+          test -x "$NDK_BIN/armv7a-linux-androideabi33-clang"
+          test -x "$NDK_BIN/x86_64-linux-android33-clang"
+          mkdir -p ../../native/android/{arm64-v8a,armeabi-v7a,x86_64}
+          CGO_ENABLED=1 GOOS=android GOARCH=arm64 CC="$NDK_BIN/aarch64-linux-android33-clang" \
+            go build -trimpath -ldflags="-s -w" \
+            -o ../../native/android/arm64-v8a/libdnstt-client.so ./dnstt-client
+          CGO_ENABLED=1 GOOS=android GOARCH=arm GOARM=7 CC="$NDK_BIN/armv7a-linux-androideabi33-clang" \
+            go build -trimpath -ldflags="-s -w" \
+            -o ../../native/android/armeabi-v7a/libdnstt-client.so ./dnstt-client
+          CGO_ENABLED=1 GOOS=android GOARCH=amd64 CC="$NDK_BIN/x86_64-linux-android33-clang" \
+            go build -trimpath -ldflags="-s -w" \
+            -o ../../native/android/x86_64/libdnstt-client.so ./dnstt-client
+          cd ../tun2socks-android
           CGO_ENABLED=1 GOOS=android GOARCH=arm64 \
             CC="$NDK_BIN/aarch64-linux-android33-clang" \
             go build -buildmode=c-shared -trimpath -ldflags="-s -w" \
